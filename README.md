@@ -8,7 +8,7 @@
 | Livrable | Lien ou statut |
 |---|---|
 | Notebook Colab 1 · Données (J1) | [Ouvrir le notebook Colab 1 en lecture](https://colab.research.google.com/drive/1gdlOAfjXR1od39iVl_PbrJKqUpsHThmo?usp=sharing) |
-| Notebook Colab 2 · Modèles (J2) | **Lien à ajouter** : remplacer cette mention par le lien Colab 2 partagé en lecture |
+| Notebook Colab 2 · Modèles (J2) | (https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing) |
 | Notebook Colab 3 · Évaluation (J3) | **Lien à ajouter** : remplacer cette mention par le lien Colab 3 partagé en lecture |
 | Application Streamlit | [Ouvrir l'application de classification](https://sujet10-intentions-clients-tzfncf8wcoodirzeqfewqt.streamlit.app/) |
 | Dépôt GitHub | [Sujet10-Intentions-Clients](https://github.com/elyessellami28/Sujet10-Intentions-Clients) |
