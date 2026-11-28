@@ -1,130 +1,180 @@
+
 # Sujet 10 · Intentions des messages clients
 
-**Machine Learning · IIT Sfax · Année universitaire 2026–2027**  
+**Projet de Machine Learning · IIT Sfax · Année universitaire 2026–2027**
+
 **Équipe : L'Esprit Oblique**
 
-## Liens du projet
+---
+
+## 1. Présentation du projet
+
+Le projet vise à aider le service client d'une boutique en ligne à orienter automatiquement les messages reçus en anglais vers l'équipe compétente.
+
+À partir du texte d'un message client, le système prédit sa catégorie parmi les 11 catégories disponibles dans le jeu de données.
+
+Il s'agit d'un problème de **classification supervisée multiclasse** en traitement automatique du langage naturel (NLP).
+
+### Liens du projet
 
 | Livrable | Lien |
 |---|---|
-| Notebook Google Colab · Données, modèles et évaluation | [Ouvrir le notebook Colab en lecture](https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing) |
-| Application Streamlit | [Ouvrir l'application de classification](https://sujet10-intentions-clients-tzfncf8wcoodirzeqfewqt.streamlit.app/) |
+| Notebook Google Colab | [Ouvrir le notebook en lecture](https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing) |
+| Application Streamlit | [Accéder à l'application](https://sujet10-intentions-clients-tzfncf8wcoodirzeqfewqt.streamlit.app/) |
 | Dépôt GitHub | [Sujet10-Intentions-Clients](https://github.com/elyessellami28/Sujet10-Intentions-Clients) |
 | Journal d'utilisation de l'IA | [JOURNAL_IA.md](JOURNAL_IA.md) |
 | Présentation finale | [Presentation_Sujet10.pdf](Presentation_Sujet10.pdf) |
 
-Les notebooks Google Colab sont partagés en lecture avec toute personne disposant du lien. La présentation PDF est à ajouter à la racine du dépôt sous le nom `Presentation_Sujet10.pdf`.
+Le notebook Google Colab est partagé en lecture avec toute personne disposant du lien.
 
-## Structure du dépôt
+---
 
-Les fichiers principaux du projet sont organisés à la racine du dépôt :
+## 2. Cadrage du problème
 
-```text
-Sujet10-Intentions-Clients/
-│
-├── app.py
-├── model.joblib
-├── requirements.txt
-├── README.md
-├── JOURNAL_IA.md
-└── Presentation_Sujet10.pdf
-```
-
-`Presentation_Sujet10.pdf` doit être ajouté au dépôt avant le rendu final.
-
-## 1. Problème · cadrage
-
-Le projet vise à aider le service client d'une boutique en ligne à orienter chaque message reçu en anglais vers l'équipe compétente.
-
-| Rubrique | Réponse |
+| Élément | Description |
 |---|---|
-| Utilisateur et décision | Le service client reçoit un message et doit déterminer l'équipe à laquelle le transmettre. |
-| Type de tâche | Classification supervisée multiclasse à partir du texte du message. |
-| Variable cible | `category`, famille de demandes à prédire. Le fichier chargé contient 11 catégories. Cette cible est conforme à celle validée oralement en S2, selon la confirmation de l'équipe du 25/11/2026. |
-| Entrée du modèle | `instruction`, seul texte disponible à la réception du message. |
-| Variables exclues | `intent` est une annotation plus précise associée à la catégorie et pourrait révéler la cible ; `response` correspond à la réponse associée au message, connue après le routage ; `flags` décrit des variations linguistiques utilisées pour générer le corpus. |
-| Métrique principale | F1 macro, qui accorde le même poids à chacune des catégories. Elle est accompagnée de l'accuracy pour faciliter la lecture globale des résultats. |
-| Référence de comparaison | Baseline naïve qui prédit systématiquement la catégorie la plus fréquente dans l'ensemble d'entraînement. |
-| Risques identifiés | Les formulations synthétiques et les gabarits peuvent rendre l'évaluation interne trop optimiste. Les messages ambigus, contenant plusieurs demandes ou rédigés dans une autre langue peuvent nécessiter une revue humaine. |
+| Contexte | Service client d'une boutique en ligne |
+| Besoin | Orienter chaque message client vers l'équipe compétente |
+| Type de problème | Classification supervisée multiclasse |
+| Variable d'entrée | `instruction` |
+| Variable cible | `category` |
+| Nombre de classes | 11 catégories |
+| Langue des messages | Anglais |
+| Métrique principale | F1-macro |
+| Métrique complémentaire | Accuracy |
 
-## 2. Données · J1
+La variable cible `category` représente la famille de demandes à prédire. Elle correspond au choix retenu par l'équipe pour le projet.
 
-### 2.1 Source et structure
+La variable `intent` décrit plus précisément le type de demande associé à une catégorie. Elle est exclue des entrées du modèle, car son utilisation pourrait révéler directement la catégorie recherchée.
 
-- **Source :** fichier `Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv`, publié par Bitext sur Hugging Face.
+Les autres variables exclues sont :
+
+- `response` : réponse associée au message, disponible après le routage ;
+- `flags` : informations de génération linguistique qui ne correspondent pas au texte directement fourni par le client.
+
+Une baseline naïve, qui prédit systématiquement la catégorie majoritaire, sert de référence pour comparer les modèles.
+
+---
+
+## 3. Données et préparation · J1
+
+### 3.1 Source des données
+
+Le projet utilise le jeu de données **Bitext Customer Support Training Dataset**.
+
+- **Fichier :** `Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv`
+- **Source :** Bitext sur Hugging Face.
 - **Licence indiquée :** CDLA-Sharing-1.0.
-- **Lien :** [Jeu de données Bitext sur Hugging Face](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset).
-- **Taille initiale :** 26 872 lignes et 5 colonnes : `flags`, `instruction`, `category`, `intent` et `response`.
-- **Langue :** les messages sont en anglais.
-- **Cible de travail :** `category`, qui comporte 11 classes dans le fichier chargé. Le jeu contient également 27 valeurs distinctes de `intent`.
-- **Valeurs manquantes :** aucune valeur manquante n'a été détectée dans les cinq colonnes. Aucune ligne sans texte ou cible exploitable n'a été retirée.
+- **Lien :** [Consulter le jeu de données](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset).
 
-### 2.2 Exploration et qualité des données
+Le fichier initial contient **26 872 lignes et 5 colonnes** :
 
-- **Répartition initiale de la cible :** `ACCOUNT` est la classe la plus représentée avec 5 986 messages (22,28 %), tandis que `CANCEL` est la moins représentée avec 950 messages (3,54 %). Les effectifs des classes sont donc inégaux.
-- **Doublons exacts :** 2 237 messages ont une valeur `instruction` strictement identique, en comptant les occurrences au-delà de la première. Aucune ligne complète n'est dupliquée sur les cinq colonnes.
-- **Répétitions après normalisation :** 3 052 messages répétés ont été retirés. Pour ce contrôle, une clé temporaire ignore la casse et les différences d'espacement, et masque les marqueurs `{{...}}` ainsi que les nombres de cinq chiffres ou plus. Aucune clé normalisée n'a présenté plusieurs catégories. Une seule ligne a donc été conservée par clé.
-- **Marqueurs synthétiques :** 24,8 % des messages contiennent un marqueur de type `{{...}}`. Leur présence est particulièrement élevée dans `ORDER` (72,89 %), `INVOICE` (44,77 %) et `ACCOUNT` (30,62 %).
-- **Nombres longs :** 1 074 messages contiennent un nombre de cinq chiffres ou plus ; 1 037 sont étiquetés `INVOICE` et 37 `ORDER`. Ces nombres peuvent correspondre à des identifiants ou à des artefacts du corpus synthétique.
-- **Longueur des messages :** les messages comportent de 1 à 16 mots, avec une médiane globale de 9 mots. Les médianes par catégorie varient de 8 à 10 mots. La longueur seule ne suffit donc pas à distinguer les catégories.
+`flags`, `instruction`, `category`, `intent` et `response`.
 
-### 2.3 Choix des variables
+### 3.2 Exploration et qualité des données
 
-| Colonne | Décision et traitement | Justification |
-|---|---|---|
-| `instruction` | Conservée comme seule entrée. Les répétitions normalisées sont retirées avant le découpage. Le pipeline remplace les marqueurs `{{...}}` par `champ`, les nombres de cinq chiffres ou plus par `nombre`, met le texte en minuscules et normalise les espaces. | C'est le message disponible au moment où le service client doit effectuer le routage. |
-| `category` | Conservée comme cible, séparée des entrées. Un `LabelEncoder` est ajusté sur `y_train`, puis appliqué à `y_test`. | Représente la famille de demandes à prédire. |
-| `intent` | Exclue des entrées ; conservée dans les données pour l'analyse des erreurs au J3. | Annotation plus précise du type de demande. Dans ce jeu, chaque intention est associée à une seule catégorie ; l'utiliser comme entrée pourrait révéler directement la cible (fuite de cible). |
-| `response` | Exclue des entrées. | Réponse associée au message, connue après le routage et donc indisponible au moment de la prédiction (fuite de données). |
-| `flags` | Exclue des entrées. | Codes décrivant des variations linguistiques utilisées pour générer les formulations ; ils ne sont pas fournis par le client dans son message. |
+Les principales observations sont les suivantes :
 
-### 2.4 Nettoyage et découpage
+| Indicateur | Résultat |
+|---|---:|
+| Nombre initial de messages | 26 872 |
+| Nombre de colonnes | 5 |
+| Nombre de catégories | 11 |
+| Valeurs manquantes | 0 |
+| Doublons exacts de `instruction` | 2 237 |
+| Répétitions normalisées retirées | 3 052 |
+| Messages conservés après nettoyage | 23 820 |
+| Messages contenant des marqueurs `{{...}}` | 24,8 % |
+| Messages contenant des nombres de 5 chiffres ou plus | 1 074 |
 
-Après le retrait des répétitions normalisées, **23 820 messages** sont retenus. Aucune ligne n'a été retirée pour absence de texte ou de cible exploitable, et aucun conflit d'étiquette n'a été détecté.
+La catégorie la plus représentée est `ACCOUNT`, avec **5 986 messages (22,28 %)**.
 
-Les données sont séparées en un ensemble d'entraînement et un ensemble de test avec un découpage stratifié 80/20 et `random_state=42` :
+La catégorie la moins représentée est `CANCEL`, avec **950 messages (3,54 %)**.
 
-- **Entraînement :** 19 056 messages.
-- **Test :** 4 764 messages.
-- **Recouvrement de messages normalisés entre les deux ensembles :** 0.
+Les effectifs des catégories sont donc inégaux.
 
-La stratification conserve des proportions très proches pour les 11 catégories entre l'entraînement et le test. Le plus grand écart observé est de 0,016 point de pourcentage pour `SUBSCRIPTION`.
+Les marqueurs synthétiques sont particulièrement présents dans :
 
-Le pipeline de préparation du texte applique `fit_transform` uniquement à l'ensemble d'entraînement, puis `transform` à l'ensemble de test. Les règles de nettoyage sont fixes et ne calculent pas de statistiques à partir des données. La négation et la ponctuation sont conservées. La vectorisation TF-IDF est utilisée à l'étape de modélisation (J2), conformément au cours ; elle n'est pas réalisée au J1.
+- `ORDER` : 72,89 % ;
+- `INVOICE` : 44,77 % ;
+- `ACCOUNT` : 30,62 %.
 
-Le `LabelEncoder` apprend les classes à partir de `y_train` uniquement, puis transforme `y_test` sans réapprentissage. Les codes numériques sont des identifiants de classes et ne représentent pas un ordre entre les catégories.
+Parmi les 1 074 messages contenant des nombres de cinq chiffres ou plus, 1 037 appartiennent à `INVOICE` et 37 à `ORDER`.
 
-### 2.5 Conclusion du J1
+Les messages comportent entre 1 et 16 mots, avec une médiane globale de 9 mots.
 
-Le jeu initial contient 26 872 messages. Après le contrôle des répétitions au niveau du texte, 23 820 messages sont conservés. Le contrôle retire 3 052 répétitions cohérentes, alors qu'aucune ligne complète n'est dupliquée sur les cinq colonnes et qu'aucun conflit d'étiquette n'est détecté.
+### 3.3 Nettoyage et traitement du texte
 
-Les catégories sont inégalement représentées. Les marqueurs `{{...}}` et les nombres de cinq chiffres ou plus sont associés à certaines catégories ; ils sont remplacés par des termes neutres dans le pipeline de préparation. Le découpage stratifié produit 19 056 messages d'entraînement et 4 764 messages de test, sans recouvrement de messages normalisés.
+Le nettoyage comprend les étapes suivantes :
 
-Le corpus est synthétique et ses formulations peuvent être régulières. Les résultats obtenus ultérieurement sur ce corpus pourraient donc être optimistes par rapport à des messages réels.
+1. Identification des répétitions à partir d'une clé normalisée.
+2. Normalisation de la casse et des espaces.
+3. Masquage des marqueurs de type `{{...}}` par le terme `champ`.
+4. Remplacement des nombres de cinq chiffres ou plus par le terme `nombre`.
+5. Conservation de la négation et de la ponctuation.
 
-## 3. Modélisation et évaluation · J2 et J3
+Les répétitions normalisées sont retirées en conservant une seule occurrence par clé. Aucun conflit d'étiquette n'a été détecté.
 
-### 3.1 Protocole de comparaison
+Après nettoyage, **23 820 messages** sont conservés.
 
-Trois approches ont été comparées sur le même jeu de test de **4 764 messages** :
+### 3.4 Découpage des données
 
-1. **Baseline naïve :** prédit toujours la catégorie majoritaire observée dans l'entraînement, `ACCOUNT`.
-2. **Régression logistique + TF-IDF :** transforme les messages en représentations TF-IDF, puis apprend un classifieur de régression logistique.
-3. **Naive Bayes + TF-IDF :** utilise la même représentation TF-IDF avec un classifieur Naive Bayes.
+Les données sont séparées en deux ensembles avec un découpage stratifié de 80/20 et `random_state=42`.
 
-Les performances sont évaluées avec l'accuracy et le F1-macro. Le F1-macro est particulièrement important ici, car il calcule la moyenne des F1 par catégorie sans donner plus de poids aux catégories majoritaires.
+| Ensemble | Nombre de messages |
+|---|---:|
+| Entraînement | 19 056 |
+| Test | 4 764 |
+| Total | 23 820 |
 
-### 3.2 Résultats globaux
+Le contrôle du recouvrement des messages normalisés entre les deux ensembles donne **0**.
 
-| Modèle | Accuracy | F1-macro | Nombre d'erreurs |
+La stratification permet de conserver des proportions proches pour les 11 catégories dans les deux ensembles.
+
+Le `LabelEncoder` est ajusté uniquement sur les étiquettes d'entraînement, puis appliqué aux étiquettes de test.
+
+La vectorisation TF-IDF intervient à l'étape de modélisation, conformément au protocole du projet.
+
+### 3.5 Conclusion du J1
+
+La préparation des données a permis d'obtenir un jeu de données nettoyé et organisé pour la modélisation.
+
+Le contrôle des répétitions, le traitement des marqueurs synthétiques et le découpage stratifié permettent de limiter certains risques de fuite de données entre les ensembles d'entraînement et de test.
+
+Une limite importante demeure : le corpus utilisé est synthétique et ses formulations peuvent être régulières.
+
+---
+
+## 4. Modélisation et évaluation · J2 et J3
+
+### 4.1 Approches comparées
+
+Trois approches ont été évaluées sur le même ensemble de test de **4 764 messages** :
+
+1. **Baseline naïve :** prédit systématiquement la catégorie majoritaire `ACCOUNT`.
+2. **Régression logistique + TF-IDF :** transforme les messages en représentations TF-IDF avant la classification.
+3. **Naive Bayes + TF-IDF :** utilise également TF-IDF avec un classifieur Naive Bayes.
+
+Les performances sont évaluées avec deux métriques :
+
+- **Accuracy :** proportion de prédictions correctes.
+- **F1-macro :** moyenne des scores F1 des différentes catégories, sans favoriser les catégories majoritaires.
+
+### 4.2 Résultats globaux
+
+| Modèle | Accuracy | F1-macro | Erreurs |
 |---|---:|---:|---:|
-| Baseline naïve | 0,2152 | 0,0322 | — |
+| Baseline naïve | 0,2152 | 0,0322 | 3 739 |
 | Régression logistique + TF-IDF | **0,9948** | **0,9944** | **25 / 4 764** |
 | Naive Bayes + TF-IDF | 0,9933 | 0,9935 | 32 / 4 764 |
 
-La régression logistique obtient les meilleurs résultats sur les deux métriques. Elle commet 25 erreurs, contre 32 pour Naive Bayes. Les deux modèles TF-IDF dépassent largement la baseline naïve, qui prédit toujours `ACCOUNT`.
+La régression logistique obtient les meilleurs résultats sur les deux métriques.
 
-### 3.3 Analyse des erreurs par catégorie
+Elle commet 25 erreurs sur 4 764 messages, contre 32 pour Naive Bayes.
+
+Les deux modèles TF-IDF dépassent largement la baseline naïve.
+
+### 4.3 Analyse des erreurs par catégorie
 
 Nombre d'erreurs observées sur le jeu de test :
 
@@ -143,83 +193,126 @@ Nombre d'erreurs observées sur le jeu de test :
 | SUBSCRIPTION | 4 | 3 |
 | **Total** | **25** | **32** |
 
-Pour la régression logistique, les principales difficultés concernent `DELIVERY` (8 erreurs), `PAYMENT` (6 erreurs) et `SUBSCRIPTION` (4 erreurs). Pour Naive Bayes, la catégorie `DELIVERY` concentre 16 erreurs, suivie de `ORDER` (4 erreurs).
+Pour la régression logistique, les principales difficultés concernent `DELIVERY`, `PAYMENT` et `SUBSCRIPTION`.
 
-Les deux modèles classent correctement tous les messages des catégories `ACCOUNT`, `CANCEL` et `FEEDBACK` dans ce jeu de test. Certaines confusions peuvent s'expliquer par la proximité du vocabulaire utilisé dans les demandes, notamment entre les messages concernant une commande et ceux concernant sa livraison.
+Pour Naive Bayes, la catégorie `DELIVERY` concentre le plus grand nombre d'erreurs.
 
-### 3.4 Interprétation
+Ces confusions peuvent notamment être liées à la proximité du vocabulaire utilisé dans les demandes concernant les commandes, les paiements et les livraisons.
 
-Les deux modèles obtiennent des performances élevées sur le jeu de test. La régression logistique se montre légèrement meilleure, avec 25 erreurs contre 32 pour Naive Bayes. Elle est donc retenue comme modèle utilisé par l'application.
+### 4.4 Interprétation des résultats
 
-Il convient toutefois de rester prudent face à ces performances très élevées. Le jeu de données est synthétique et comporte des formulations régulières ainsi que des répétitions proches. Les résultats sur ce jeu de test ne garantissent donc pas les mêmes performances sur des messages réels, variés ou rédigés par des clients.
+La régression logistique associée à TF-IDF est retenue comme modèle final du projet.
 
-## 4. Application · démonstration
+Elle présente les meilleurs résultats globaux sur le jeu de test utilisé.
 
-Une application web a été réalisée avec **Streamlit**. Elle permet à l'utilisateur de saisir un message client en anglais et de demander au modèle de prédire sa catégorie.
-
-- **Application en ligne :** [Classification des messages clients](https://sujet10-intentions-clients-tzfncf8wcoodirzeqfewqt.streamlit.app/)
-- **Code source et fichiers de déploiement :** [Dépôt GitHub du projet](https://github.com/elyessellami28/Sujet10-Intentions-Clients)
-
-Les fichiers principaux du dépôt sont :
-
-- `app.py` : interface Streamlit et logique de prédiction ;
-- `requirements.txt` : dépendances Python nécessaires ;
-- `model.joblib` : pipeline sauvegardé utilisé par l'application.
-
-Le modèle déployé correspond à la régression logistique avec préparation du texte. L'utilisateur saisit son message dans l'interface, puis l'application affiche la catégorie prédite.
-
-## 5. Limites et usages à éviter
-
-- **Corpus synthétique :** les messages Bitext sont des formulations construites et ne représentent pas nécessairement toute la diversité des messages réellement reçus par un service client.
-- **Généralisation :** les scores élevés sur le jeu de test interne ne doivent pas être interprétés comme une garantie de performance en production.
-- **Messages ambigus :** un message qui contient plusieurs demandes peut relever de plusieurs catégories ; une décision humaine peut être nécessaire.
-- **Langue :** le jeu utilisé contient des messages en anglais. Les performances ne sont pas établies pour les messages en français, en arabe ou dans d'autres langues.
-- **Vocabulaire proche :** les erreurs observées concernent notamment `DELIVERY`, `PAYMENT`, `SUBSCRIPTION` et `ORDER`, selon le modèle.
-- **Usage recommandé :** l'application doit être considérée comme un outil d'aide au routage. Une vérification humaine reste pertinente pour les cas ambigus ou importants.
-
-Un test indépendant sur 20 messages rédigés par les membres de l'équipe avait été envisagé dans le cadrage. Son résultat n'est pas renseigné ici : il devra être ajouté uniquement s'il a effectivement été réalisé et documenté.
-
-## 6. Équipe et répartition du travail
-
-Équipe **L'Esprit Oblique** :
-
-| Membre | Rôle principal | Contribution au projet |
-|---|---|---|
-| Chabbouh Rayen | Analyste données | Préparation, exploration et contrôle des données ; travail sur le notebook de données. |
-| Lajmi Ahmed | Modélisateur | Modélisation et vérification des résultats du J2. |
-| Chtourou Mariem | Évaluateur | Audit du notebook J3, vérification des rapports de classification et analyse des erreurs. |
-| Hammi Rayhan | Documentaliste | Documentation du projet, mise à jour du README et suivi du journal IA. |
-| Sellami Elyes | Présentateur | Réalisation de l'application Streamlit et préparation de son déploiement avec GitHub. |
-
-Chaque membre doit pouvoir expliquer les choix, les étapes et les parties du code présentées dans le projet.
-
-## 7. Sources et utilisation d'outils
-
-### Sources principales
-
-- **Données :** [Bitext Customer Support Training Dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset), fichier `Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv`, licence indiquée CDLA-Sharing-1.0.
-- **Cours :** supports du cours de Machine Learning de l'IIT Sfax, notamment le contenu relatif à l'apprentissage supervisé et à la vectorisation TF-IDF.
-- **Notebook :** [Notebook Google Colab du projet](https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing).
-
-### Utilisation de l'intelligence artificielle
-
-Les utilisations d'assistants IA et les notebooks externes consultés doivent être consignés dans `JOURNAL_IA.md`, avec :
-
-- les outils utilisés ;
-- les prompts ou demandes formulés ;
-- les suggestions retenues, adaptées ou rejetées ;
-- les erreurs repérées et les corrections effectuées ;
-- les références des ressources externes consultées.
-
-Le journal IA doit correspondre aux actions réellement effectuées par l'équipe. Il ne faut pas déclarer une vérification, une expérience ou une source qui n'a pas été utilisée.
+Cependant, ces performances doivent être interprétées avec prudence. Le caractère synthétique du jeu de données et la régularité de certaines formulations peuvent rendre l'évaluation interne plus favorable que les performances obtenues sur de véritables messages clients.
 
 ---
 
-**Vérifications avant le dépôt final :**
+## 5. Application web · Streamlit
 
-- Vérifier que le notebook Colab est accessible en lecture à toute personne disposant du lien.
-- Vérifier que l'application Streamlit est accessible.
-- Vérifier que le dépôt GitHub est public.
-- Ajouter `Presentation_Sujet10.pdf` à la racine du dépôt.
-- Vérifier que `JOURNAL_IA.md` est présent à la racine du dépôt.
-- Vérifier que les liens et les fichiers sont accessibles avant le dépôt sur Moodle.
+Une application web a été développée avec **Streamlit** afin de permettre de tester le modèle de classification.
+
+L'utilisateur peut saisir un message client en anglais et obtenir la catégorie prédite par le modèle.
+
+**Accès à l'application :**
+
+[Classification des messages clients — Streamlit](https://sujet10-intentions-clients-tzfncf8wcoodirzeqfewqt.streamlit.app/)
+
+### Fichiers principaux de l'application
+
+| Fichier | Rôle |
+|---|---|
+| `app.py` | Interface Streamlit et logique de prédiction |
+| `model.joblib` | Pipeline de classification sauvegardé |
+| `requirements.txt` | Dépendances Python nécessaires |
+
+Le modèle utilisé dans l'application correspond à la régression logistique avec préparation du texte.
+
+---
+
+## 6. Limites du projet et précautions d'utilisation
+
+Plusieurs limites doivent être prises en compte :
+
+- **Nature synthétique des données :** les messages du jeu Bitext sont construits et ne représentent pas nécessairement toute la diversité des demandes réelles.
+- **Généralisation :** les scores élevés obtenus sur le jeu de test ne garantissent pas les mêmes performances en production.
+- **Messages ambigus :** un message contenant plusieurs demandes peut relever de plusieurs catégories.
+- **Langue :** le jeu utilisé contient des messages en anglais. Les performances ne sont pas établies pour le français, l'arabe ou d'autres langues.
+- **Proximité du vocabulaire :** certaines confusions concernent notamment `DELIVERY`, `PAYMENT`, `SUBSCRIPTION` et `ORDER`.
+
+L'application doit donc être considérée comme un **outil d'aide au routage**, et non comme un remplacement complet du jugement humain.
+
+Une vérification humaine reste pertinente pour les messages ambigus ou importants.
+
+---
+
+## 7. Équipe et répartition du travail
+
+**Équipe : L'Esprit Oblique**
+
+| Membre | Rôle principal | Contribution |
+|---|---|---|
+| Chabbouh Rayen | Analyste données | Préparation, exploration et contrôle des données |
+| Lajmi Ahmed | Modélisateur | Modélisation et comparaison des modèles |
+| Chtourou Mariem | Évaluateur | Vérification des résultats et analyse des erreurs |
+| Hammi Rayhan | Documentaliste | Documentation, README et journal IA |
+| Sellami Elyes | Présentateur | Application Streamlit et préparation de la présentation |
+
+Chaque membre doit pouvoir expliquer les choix méthodologiques, les étapes réalisées et les parties du code liées à sa contribution.
+
+---
+
+## 8. Sources et outils utilisés
+
+### Sources principales
+
+- **Jeu de données :** [Bitext Customer Support Training Dataset — Hugging Face](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset).
+- **Environnement de travail :** [Google Colab](https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing).
+- **Cours :** supports du cours de Machine Learning de l'IIT Sfax.
+- **Documentation technique :** documentation des bibliothèques Python utilisées dans le projet.
+
+### Utilisation de l'intelligence artificielle
+
+Des assistants d'intelligence artificielle ont été utilisés comme outils d'aide pour certaines tâches du projet : compréhension, correction, analyse, documentation et vérification.
+
+Les utilisations, les demandes formulées, les suggestions retenues ou rejetées ainsi que les erreurs détectées et corrigées sont détaillées dans le fichier :
+
+[JOURNAL_IA.md — Journal d'utilisation de l'intelligence artificielle](JOURNAL_IA.md).
+
+Les propositions générées par les assistants ont été vérifiées et adaptées au projet. Les décisions finales restent sous la responsabilité de l'équipe.
+
+---
+
+## 9. Structure du dépôt GitHub
+
+Les fichiers principaux du projet sont organisés à la racine du dépôt :
+
+```text
+Sujet10-Intentions-Clients/
+│
+├── app.py
+├── model.joblib
+├── requirements.txt
+├── README.md
+├── JOURNAL_IA.md
+└── Presentation_Sujet10.pdf
+```
+
+Le notebook Google Colab est accessible à partir du lien partagé dans la section des livrables.
+
+---
+
+## 10. Vérifications avant le dépôt final
+
+- [ ] Vérifier que le notebook Colab est accessible en lecture à toute personne disposant du lien.
+- [ ] Vérifier que l'application Streamlit est accessible.
+- [ ] Vérifier que le dépôt GitHub est public.
+- [ ] Vérifier que `JOURNAL_IA.md` est présent à la racine du dépôt.
+- [ ] Vérifier que `Presentation_Sujet10.pdf` est présent à la racine du dépôt.
+- [ ] Vérifier que les liens du README fonctionnent.
+- [ ] Vérifier que les fichiers déposés correspondent aux versions finales du projet.
+
+---
+
+**Projet réalisé par l'équipe L'Esprit Oblique — IIT Sfax — 2026–2027.**
