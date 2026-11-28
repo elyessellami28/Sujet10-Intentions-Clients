@@ -5,18 +5,32 @@
 
 ## Liens du projet
 
-| Livrable | Lien ou statut |
+| Livrable | Lien |
 |---|---|
-| Notebook Colab 1 · Données (J1) | [Ouvrir le notebook Colab 1 en lecture](https://colab.research.google.com/drive/1gdlOAfjXR1od39iVl_PbrJKqUpsHThmo?usp=sharing) |
-| Notebook Colab 2 · Modèles (J2) | (https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing) |
-| Notebook Colab 3 · Évaluation (J3) | (https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing)
- |
+| Notebook Google Colab · Données, modèles et évaluation | [Ouvrir le notebook Colab en lecture](https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing) |
 | Application Streamlit | [Ouvrir l'application de classification](https://sujet10-intentions-clients-tzfncf8wcoodirzeqfewqt.streamlit.app/) |
 | Dépôt GitHub | [Sujet10-Intentions-Clients](https://github.com/elyessellami28/Sujet10-Intentions-Clients) |
-| Journal d'utilisation de l'IA | `JOURNAL_IA.md` |
-| Présentation finale | **PDF à ajouter** au dépôt / dossier de rendu |
+| Journal d'utilisation de l'IA | [JOURNAL_IA.md](JOURNAL_IA.md) |
+| Présentation finale | [Presentation_Sujet10.pdf](Presentation_Sujet10.pdf) |
 
-> Les liens Colab 2 et Colab 3 ainsi que le PDF de présentation doivent encore être renseignés avant le dépôt final. Les notebooks doivent être accessibles en lecture à toute personne disposant du lien.
+Les notebooks Google Colab sont partagés en lecture avec toute personne disposant du lien. La présentation PDF est à ajouter à la racine du dépôt sous le nom `Presentation_Sujet10.pdf`.
+
+## Structure du dépôt
+
+Les fichiers principaux du projet sont organisés à la racine du dépôt :
+
+```text
+Sujet10-Intentions-Clients/
+│
+├── app.py
+├── model.joblib
+├── requirements.txt
+├── README.md
+├── JOURNAL_IA.md
+└── Presentation_Sujet10.pdf
+```
+
+`Presentation_Sujet10.pdf` doit être ajouté au dépôt avant le rendu final.
 
 ## 1. Problème · cadrage
 
@@ -145,10 +159,12 @@ Une application web a été réalisée avec **Streamlit**. Elle permet à l'util
 
 - **Application en ligne :** [Classification des messages clients](https://sujet10-intentions-clients-tzfncf8wcoodirzeqfewqt.streamlit.app/)
 - **Code source et fichiers de déploiement :** [Dépôt GitHub du projet](https://github.com/elyessellami28/Sujet10-Intentions-Clients)
-- **Fichiers principaux du dépôt :**
-  - `app.py` : interface Streamlit et logique de prédiction ;
-  - `requirements.txt` : dépendances Python nécessaires ;
-  - `model.joblib` : pipeline sauvegardé utilisé par l'application.
+
+Les fichiers principaux du dépôt sont :
+
+- `app.py` : interface Streamlit et logique de prédiction ;
+- `requirements.txt` : dépendances Python nécessaires ;
+- `model.joblib` : pipeline sauvegardé utilisé par l'application.
 
 Le modèle déployé correspond à la régression logistique avec préparation du texte. L'utilisateur saisit son message dans l'interface, puis l'application affiche la catégorie prédite.
 
@@ -183,11 +199,12 @@ Chaque membre doit pouvoir expliquer les choix, les étapes et les parties du co
 
 - **Données :** [Bitext Customer Support Training Dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset), fichier `Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv`, licence indiquée CDLA-Sharing-1.0.
 - **Cours :** supports du cours de Machine Learning de l'IIT Sfax, notamment le contenu relatif à l'apprentissage supervisé et à la vectorisation TF-IDF.
-- **Notebooks :** notebooks Colab J1, J2 et J3, dont les liens de partage doivent être renseignés dans la section « Liens du projet ».
+- **Notebook :** [Notebook Google Colab du projet](https://colab.research.google.com/drive/1EWNTyADF62egd0k7BkVUjGdF3_6Rq6ph?usp=sharing).
 
 ### Utilisation de l'intelligence artificielle
 
 Les utilisations d'assistants IA et les notebooks externes consultés doivent être consignés dans `JOURNAL_IA.md`, avec :
+
 - les outils utilisés ;
 - les prompts ou demandes formulés ;
 - les suggestions retenues, adaptées ou rejetées ;
@@ -198,4 +215,11 @@ Le journal IA doit correspondre aux actions réellement effectuées par l'équip
 
 ---
 
-**Avant le dépôt final :** ajouter les liens de partage Colab J2 et J3, joindre le PDF de présentation, vérifier que `JOURNAL_IA.md` est présent et que tous les liens sont accessibles en lecture.
+**Vérifications avant le dépôt final :**
+
+- Vérifier que le notebook Colab est accessible en lecture à toute personne disposant du lien.
+- Vérifier que l'application Streamlit est accessible.
+- Vérifier que le dépôt GitHub est public.
+- Ajouter `Presentation_Sujet10.pdf` à la racine du dépôt.
+- Vérifier que `JOURNAL_IA.md` est présent à la racine du dépôt.
+- Vérifier que les liens et les fichiers sont accessibles avant le dépôt sur Moodle.
